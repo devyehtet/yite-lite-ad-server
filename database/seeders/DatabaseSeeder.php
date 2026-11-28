@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
             return;
         }
         $ads = [
-            ['advertiser' => 'Bloom (house ad)', 'title' => 'ပန်းပွင့် Theme အသစ်တွေ 🌸', 'body' => 'Settings → Flower themes မှာ ကြည့်ပါ', 'cta' => 'ကြည့်မယ်', 'icon' => '🌸', 'color' => '#EC6A92', 'weight' => 5],
+            ['advertiser' => 'Yite Lite (house ad)', 'title' => 'ပန်းပွင့် Theme အသစ်တွေ 🌸', 'body' => 'Settings → Flower themes မှာ ကြည့်ပါ', 'cta' => 'ကြည့်မယ်', 'icon' => '🌸', 'color' => '#EC6A92', 'weight' => 5],
             ['advertiser' => 'Demo Beauty', 'title' => '[Demo] သနပ်ခါး Glow Set', 'body' => 'Women 18 to 34 · beauty/fashion', 'cta' => 'ဝယ်မယ်', 'icon' => '💄', 'color' => '#D81B60',
                 'genders' => ['female'], 'ages' => ['18-24', '25-34'], 'interests' => ['beauty', 'fashion'], 'weight' => 20],
             ['advertiser' => 'Demo Sports', 'title' => '[Demo] ဘောလုံးပွဲ Live', 'body' => 'Men · sports', 'cta' => 'ကြည့်မယ်', 'icon' => '⚽', 'color' => '#2E7D32',
@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
             ['advertiser' => 'Demo SIM', 'title' => '[Demo] ပြည်ပ SIM · မြန်မာ ဖုန်းခ သက်သာ', 'body' => 'ထိုင်း / မလေး / စင်ကာပူ', 'cta' => 'Open', 'icon' => '📶', 'color' => '#00838F', 'countries' => ['th', 'my', 'sg'], 'weight' => 15],
         ];
         foreach ($ads as $a) {
-            Ad::updateOrCreate(['title' => $a['title']], $a + ['url' => 'https://example.com/bloom-demo']);
+            Ad::updateOrCreate(['title' => $a['title']], $a + ['url' => 'https://example.com/yitelite-demo']);
         }
     }
 }

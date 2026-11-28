@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 
 final class AdminAuth
 {
-    private const KEY = 'bloom_admin';
+    private const KEY = 'yitelite_admin';
     private const HOURS = 12;
 
     public static function check(string $password): bool

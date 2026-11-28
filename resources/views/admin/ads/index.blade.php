@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', 'Overview · Bloom Ads')
+@section('title', 'Overview · Yite Lite Ads')
 @php
   use App\Support\AdReport;
   $svg = fn ($p) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'.$p.'</svg>';
@@ -63,7 +63,7 @@
 <div class="head">
   <div class="t">
     <h1>Overview <span class="my">ကြော်ငြာ အခြေအနေ</span></h1>
-    <p>How the ads above the Bloom keyboard are doing.</p>
+    <p>How the ads above the Yite Lite keyboard are doing.</p>
   </div>
   <div class="actions">
     <span class="range hide-sm">{!! $svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>') !!} Last {{ $days }} days</span>

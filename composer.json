@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "bloom/ad-server",
+    "name": "yitelite/ad-server",
     "type": "project",
-    "description": "Ad server for Bloom Keyboard",
+    "description": "Ad server for Yite Lite - Keyboard",
     "license": "proprietary",
     "require": {
         "php": "^8.3",

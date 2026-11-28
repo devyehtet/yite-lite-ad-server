@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', 'Log in · Bloom Ads')
+@section('title', 'Log in · Yite Lite Ads')
 @push('head')
 <style>
   .auth { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; }
@@ -26,9 +26,9 @@
 @section('content')
 <div class="auth">
   <div class="art">
-    <div class="brand"><span class="logo">❀</span><span><b>Bloom Ads</b><small>Ad manager</small></span></div>
+    <div class="brand"><span class="logo">❀</span><span><b>Yite Lite Ads</b><small>Ad manager</small></span></div>
     <div>
-      <h1>Bloom Ads</h1>
+      <h1>Yite Lite Ads</h1>
       <p class="lead">Keyboard ad manager</p>
       <div class="mini">
         <div><small>Targeting</small><b>On the phone</b></div>
@@ -36,7 +36,7 @@
         <div><small>Learns from</small><b>Clicks</b></div>
       </div>
     </div>
-    <div class="foot">Bloom Keyboard · Ad server</div>
+    <div class="foot">Yite Lite - Keyboard · Ad server</div>
   </div>
   <div class="form">
     <div class="box">

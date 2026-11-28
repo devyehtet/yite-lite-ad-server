@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', ($ad->exists ? 'Edit ad' : 'New ad').' · Bloom Ads')
+@section('title', ($ad->exists ? 'Edit ad' : 'New ad').' · Yite Lite Ads')
 @php
   $svg = fn ($p) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'.$p.'</svg>';
   $groups = [
@@ -182,7 +182,7 @@
       const on = [...g.querySelectorAll('input:checked')].map(i => i.parentElement.textContent.split('·')[0].trim());
       if (on.length) parts.push(on.length > 2 ? `${on.slice(0, 2).join(', ')} and ${on.length - 2} more` : on.join(', '));
     });
-    document.querySelector('#reach span').innerHTML = parts.length ? `Shown to: <b>${parts.join(' · ')}</b>` : 'Shown to <b>everyone</b> using Bloom';
+    document.querySelector('#reach span').innerHTML = parts.length ? `Shown to: <b>${parts.join(' · ')}</b>` : 'Shown to <b>everyone</b> using Yite Lite';
   };
   document.querySelectorAll('[data-group] input').forEach(i => i.addEventListener('change', reach));
   document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { b.closest('[data-group]').querySelectorAll('input').forEach(i => i.checked = false); reach(); }));

@@ -93,7 +93,7 @@ class AdTargetingTest extends TestCase
         config(['filesystems.ads_disk' => 's3']);
         \Illuminate\Support\Facades\Storage::fake('s3');
 
-        $this->withSession(['bloom_admin' => \App\Support\AdminAuth::session()])->post('/admin/ads', [
+        $this->withSession(['yitelite_admin' => \App\Support\AdminAuth::session()])->post('/admin/ads', [
             'advertiser' => 'Demo', 'title' => 'Pic', 'cta' => 'Go', 'url' => 'https://example.com',
             'color' => '#123456', 'weight' => 10, 'active' => 1,
             'image' => \Illuminate\Http\UploadedFile::fake()->image('ad.png', 200, 200),
@@ -106,7 +106,7 @@ class AdTargetingTest extends TestCase
 
     public function test_admin_can_create_a_targeted_ad(): void
     {
-        $this->withSession(['bloom_admin' => \App\Support\AdminAuth::session()])->post('/admin/ads', [
+        $this->withSession(['yitelite_admin' => \App\Support\AdminAuth::session()])->post('/admin/ads', [
             'advertiser' => 'Demo', 'title' => 'Hello', 'cta' => 'Go', 'url' => 'https://example.com',
             'color' => '#123456', 'weight' => 10, 'active' => 1,
             'genders' => ['female'], 'ages' => ['18-24'], 'interests' => ['music', 'games'],

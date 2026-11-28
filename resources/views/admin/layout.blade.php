@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Bloom Ads')</title>
+<title>@yield('title', 'Yite Lite Ads')</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
@@ -241,10 +241,10 @@ input[type=checkbox] { accent-color: var(--green); width: 16px; height: 16px; ma
 @php
   $svgIcon = fn ($p) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'.$p.'</svg>';
 @endphp
-@if (session('bloom_admin'))
+@if (session('yitelite_admin'))
 <div class="shell">
   <aside class="side">
-    <a class="brand" href="{{ route('admin.ads.index') }}"><span class="logo">❀</span><span><b>Bloom Ads</b><small>Ad manager</small></span></a>
+    <a class="brand" href="{{ route('admin.ads.index') }}"><span class="logo">❀</span><span><b>Yite Lite Ads</b><small>Ad manager</small></span></a>
     <div class="nav-h">Menu</div>
     <nav class="nav">
       <a class="{{ request()->routeIs('admin.ads.index') ? 'on' : '' }}" href="{{ route('admin.ads.index') }}" title="Overview">{!! $svgIcon('<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>') !!}<span>Overview</span></a>
@@ -252,7 +252,7 @@ input[type=checkbox] { accent-color: var(--green); width: 16px; height: 16px; ma
     </nav>
     <div class="side-foot">
       <span class="avatar">A</span>
-      <span class="who"><b>Admin</b><small>Bloom team</small></span>
+      <span class="who"><b>Admin</b><small>Yite Lite team</small></span>
       <form method="post" action="{{ route('admin.logout') }}">@csrf
         <button class="ibtn" title="Log out" aria-label="Log out">{!! $svgIcon('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/>') !!}</button>
       </form>

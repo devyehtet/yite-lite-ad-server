@@ -12,7 +12,7 @@ class AdminOnly
     public function handle(Request $request, Closure $next): Response
     {
         if (! AdminAuth::valid($request)) {
-            $request->session()->forget('bloom_admin');
+            $request->session()->forget('yitelite_admin');
 
             return redirect()->route('admin.login');
         }

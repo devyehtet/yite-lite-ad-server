@@ -58,17 +58,17 @@ class SecurityTest extends TestCase
     {
         config(['app.admin_password' => 'first']);
         $session = AdminAuth::session();
-        $this->withSession(['bloom_admin' => $session])->get('/admin/ads')->assertOk();
+        $this->withSession(['yitelite_admin' => $session])->get('/admin/ads')->assertOk();
         config(['app.admin_password' => 'second']);
-        $this->withSession(['bloom_admin' => $session])->get('/admin/ads')->assertRedirect('/admin/login');
+        $this->withSession(['yitelite_admin' => $session])->get('/admin/ads')->assertRedirect('/admin/login');
     }
 
     public function test_sessions_expire_and_forged_ones_fail(): void
     {
         $session = AdminAuth::session();
         $this->travel(13)->hours();
-        $this->withSession(['bloom_admin' => $session])->get('/admin/ads')->assertRedirect('/admin/login');
-        $this->withSession(['bloom_admin' => true])->get('/admin/ads')->assertRedirect('/admin/login');
+        $this->withSession(['yitelite_admin' => $session])->get('/admin/ads')->assertRedirect('/admin/login');
+        $this->withSession(['yitelite_admin' => true])->get('/admin/ads')->assertRedirect('/admin/login');
     }
 
     public function test_every_admin_route_needs_a_login(): void
@@ -115,7 +115,7 @@ class SecurityTest extends TestCase
 
     public function test_unsafe_links_and_files_are_refused(): void
     {
-        $this->withSession(['bloom_admin' => AdminAuth::session()]);
+        $this->withSession(['yitelite_admin' => AdminAuth::session()]);
         foreach (['javascript:alert(1)', 'http://example.com', 'intent://x'] as $url) {
             $this->post('/admin/ads', $this->form(['url' => $url]))->assertSessionHasErrors('url');
         }
@@ -128,7 +128,7 @@ class SecurityTest extends TestCase
     public function test_ad_text_is_escaped(): void
     {
         $this->ad(['title' => '<script>alert(1)</script>']);
-        $this->withSession(['bloom_admin' => AdminAuth::session()])->get('/admin/ads')
+        $this->withSession(['yitelite_admin' => AdminAuth::session()])->get('/admin/ads')
             ->assertOk()->assertDontSee('<script>alert(1)</script>', false);
     }
 

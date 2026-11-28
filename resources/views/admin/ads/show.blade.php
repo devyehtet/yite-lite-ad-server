@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', 'Report · Bloom Ads')
+@section('title', 'Report · Yite Lite Ads')
 @php
   use App\Support\AdReport;
   $svg = fn ($p) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'.$p.'</svg>';

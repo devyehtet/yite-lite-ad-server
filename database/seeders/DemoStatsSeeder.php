@@ -24,7 +24,7 @@ class DemoStatsSeeder extends Seeder
             return array_key_first($weights);
         };
 
-        $ads = Ad::where('title', 'like', '[Demo]%')->orWhere('advertiser', 'like', 'Bloom%')->get();
+        $ads = Ad::where('title', 'like', '[Demo]%')->orWhere('advertiser', 'like', 'Yite Lite%')->get();
         $rows = [];
         foreach ($ads as $ad) {
             $base = mt_rand(40, 160) * $ad->weight / 10;
