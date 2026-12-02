@@ -52,3 +52,10 @@ Artisan::command('db:backup', function () {
 })->purpose('Copy the SQLite database to the backup disk and keep the newest copies');
 
 Schedule::command('db:backup')->dailyAt('03:00');
+
+Artisan::command('ads:prune-clicks', function () {
+    $n = \App\Models\AdClick::where('created_at', '<', now()->subDays(90))->delete();
+    $this->info("Removed $n old click IDs");
+})->purpose('Delete click IDs older than 90 days');
+
+Schedule::command('ads:prune-clicks')->dailyAt('03:30');

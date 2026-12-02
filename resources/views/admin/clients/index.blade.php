@@ -18,7 +18,7 @@
 <div class="head">
   <div class="t">
     <h1>Clients &amp; reports <span class="my">Client နဲ့ လစဉ် report</span></h1>
-    <p>Monthly views and clicks per client. Download the CSV for invoices.</p>
+    <p>Monthly views, clicks, leads and spend per client. Download the CSV for invoices.</p>
   </div>
 </div>
 
@@ -40,7 +40,7 @@
   @else
   <div class="tbl-scroll">
     <table>
-      <thead><tr><th>Client</th><th class="r">Ads</th><th class="r">Views</th><th class="r">Clicks</th><th class="r">CTR</th><th></th></tr></thead>
+      <thead><tr><th>Client</th><th class="r">Ads</th><th class="r">Views</th><th class="r">Clicks</th><th class="r">CTR</th><th class="r">Leads</th><th class="r">Spend</th><th></th></tr></thead>
       <tbody>
       @foreach ($clients as $c)
         <tr>
@@ -58,9 +58,11 @@
             </details>
           </td>
           <td class="r">{{ $c->ads_count }}</td>
-          <td class="r">{{ number_format($c->impressions) }}</td>
-          <td class="r">{{ number_format($c->clicks) }}</td>
-          <td class="r">{{ $c->impressions ? number_format($c->clicks / $c->impressions * 100, 2) : '0.00' }}%</td>
+          <td class="r">{{ number_format($c->metrics->impressions) }}</td>
+          <td class="r">{{ number_format($c->metrics->clicks) }}</td>
+          <td class="r">{{ \App\Support\Metrics::pct($c->metrics->ctr()) }}</td>
+          <td class="r">{{ number_format($c->metrics->leads) }}</td>
+          <td class="r">{{ \App\Support\Metrics::money($c->metrics->spend()) }}</td>
           <td><a class="btn secondary" href="{{ route('admin.reports.export', ['month' => $month->format('Y-m'), 'client' => $c->id]) }}">CSV</a></td>
         </tr>
       @endforeach

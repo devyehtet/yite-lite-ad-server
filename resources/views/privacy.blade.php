@@ -33,6 +33,7 @@
     <tr><td>Country</td><td>The country you pick in the abroad tool, or the country of your network</td></tr>
     <tr><td>Gender and age range</td><td>Only if you add them yourself in Ad choices. Never sent if you are under 18.</td></tr>
     <tr><td>Which ad was shown or tapped</td><td>To count views and clicks for advertisers</td></tr>
+    <tr><td>A random click code, when you tap an ad</td><td>The code is added to the ad's link. If you then send a form or buy on the advertiser's site, their site can report that code to us as a lead. The code is new for every tap, is not linked to you or your phone, and is deleted after 90 days.</td></tr>
   </table>
   <p>We store views and clicks only as daily totals per ad and group (for example "Thailand, 25 to 34"). We cannot link them to a person or a phone. Our server sees your internet address when the keyboard connects, as every website does; we use it only to stop abuse and do not keep it with ad data.</p>
 
@@ -65,6 +66,7 @@
     <tr><td>နိုင်ငံ</td><td>ပြည်ပ tool မှာ ရွေးထားတဲ့ နိုင်ငံ ဒါမှမဟုတ် network ရဲ့ နိုင်ငံ</td></tr>
     <tr><td>ကျား/မ နဲ့ အသက်</td><td>Ad choices မှာ ကိုယ်တိုင် ဖြည့်မှပဲ။ အသက် ၁၈ အောက်ဆို ဘယ်တော့မှ မပို့ပါ။</td></tr>
     <tr><td>ဘယ်ကြော်ငြာ ပြခဲ့လဲ၊ နှိပ်ခဲ့လဲ</td><td>ကြော်ငြာရှင်အတွက် ကြည့်ရှုမှု၊ နှိပ်မှု ရေတွက်ဖို့</td></tr>
+    <tr><td>ကြော်ငြာ နှိပ်တဲ့အခါ ကျပန်း click code</td><td>ကြော်ငြာ link မှာ ထည့်ပေးပါတယ်။ ကြော်ငြာရှင် website မှာ form ပို့ရင် ဒါမှမဟုတ် ဝယ်ရင် အဲဒီ website က code ကို lead အဖြစ် ကျွန်ုပ်တို့ဆီ ပို့နိုင်ပါတယ်။ နှိပ်တိုင်း code အသစ်ဖြစ်ပြီး ကိုယ်နဲ့ ဒါမှမဟုတ် ဖုန်းနဲ့ မချိတ်ပါ။ ရက် ၉၀ ပြီးရင် ဖျက်ပါတယ်။</td></tr>
   </table>
   <p>ကြည့်ရှုမှုနဲ့ နှိပ်မှုကို ကြော်ငြာ တစ်ခုချင်း၊ အုပ်စု တစ်ခုချင်းအလိုက် နေ့စဉ် စုစုပေါင်း ဂဏန်းအဖြစ်ပဲ သိမ်းပါတယ်။ လူတစ်ယောက်၊ ဖုန်းတစ်လုံးနဲ့ ချိတ်လို့ မရပါ။ Keyboard က server ကို ချိတ်တဲ့အခါ website တိုင်းလိုပဲ internet address ကို မြင်ရပါတယ်။ အလွဲသုံးစားမှု တားဖို့ပဲ သုံးပြီး ကြော်ငြာ data နဲ့ အတူ မသိမ်းပါ။</p>
 

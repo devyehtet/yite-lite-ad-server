@@ -13,8 +13,18 @@ class Ad extends Model
     protected $fillable = [
         'client_id', 'format', 'advertiser', 'title', 'body', 'cta', 'url', 'image_path', 'icon', 'color', 'theme',
         'genders', 'ages', 'interests', 'countries', 'languages', 'dayparts',
-        'weight', 'daily_cap', 'max_impressions', 'utm', 'starts_at', 'ends_at', 'active',
+        'weight', 'daily_cap', 'max_impressions', 'utm', 'buying_type', 'rate', 'budget', 'starts_at', 'ends_at', 'active',
     ];
+
+    public const BUYING_TYPES = [
+        'fixed' => 'Fixed price',
+        'cpm' => 'CPM · per 1,000 views',
+        'cpc' => 'CPC · per click',
+        'cpl' => 'CPL · per lead',
+    ];
+
+    /** Which event each buying type charges for. */
+    private const CHARGED = ['cpm' => 'impression', 'cpc' => 'click', 'cpl' => 'lead'];
 
     public const FORMATS = ['bar' => 'Keyboard bar', 'theme' => 'Sponsored theme'];
 
@@ -96,6 +106,31 @@ class Ad extends Model
     public function reachedTotalCap(int $shown): bool
     {
         return $this->max_impressions !== null && $shown >= $this->max_impressions;
+    }
+
+    /** Cost of one event, in thousandths of the currency unit. */
+    public function costOf(string $event): int
+    {
+        if (! $this->rate || (self::CHARGED[$this->buying_type] ?? null) !== $event) {
+            return 0;
+        }
+
+        return $this->buying_type === 'cpm' ? (int) $this->rate : (int) $this->rate * 1000;
+    }
+
+    public function reachedBudget(int $cost): bool
+    {
+        return $this->budget !== null && $this->budget > 0 && $cost >= $this->budget * 1000;
+    }
+
+    public function rateLabel(): string
+    {
+        if ($this->buying_type === 'fixed' || ! $this->rate) {
+            return self::BUYING_TYPES['fixed'];
+        }
+        $unit = ['cpm' => '1,000 views', 'cpc' => 'click', 'cpl' => 'lead'][$this->buying_type];
+
+        return strtoupper($this->buying_type).' · '.number_format($this->rate).' '.config('app.currency').' per '.$unit;
     }
 
     public function trackedUrl(): string

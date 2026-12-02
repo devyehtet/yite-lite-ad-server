@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdStat;
 use App\Models\Client;
+use App\Support\Metrics;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,8 +20,7 @@ class ClientController extends Controller
 
         $clients = Client::withCount('ads')->orderBy('name')->get()->map(function (Client $c) use ($totals) {
             $rows = $totals->get($c->id, collect());
-            $c->impressions = (int) $rows->sum('impressions');
-            $c->clicks = (int) $rows->sum('clicks');
+            $c->metrics = new Metrics((int) $rows->sum('impressions'), (int) $rows->sum('clicks'), (int) $rows->sum('leads'), (int) $rows->sum('cost'));
 
             return $c;
         });
@@ -53,13 +54,12 @@ class ClientController extends Controller
             ->leftJoin('clients', 'clients.id', '=', 'ads.client_id')
             ->whereBetween('ad_stats.day', [$month->toDateString(), $month->endOfMonth()->toDateString()])
             ->when($client, fn ($q) => $q->where('ads.client_id', $client->id))
-            ->groupBy('ad_stats.day', 'ads.id', 'ads.title', 'ads.format', 'clients.name', 'ads.advertiser')
+            ->groupBy('ad_stats.day', 'ads.id', 'ads.title', 'ads.format', 'ads.buying_type', 'clients.name', 'ads.advertiser')
             ->orderBy('clients.name')->orderBy('ads.id')->orderBy('ad_stats.day')
             ->select(
-                'ad_stats.day', 'ads.id as ad_id', 'ads.title', 'ads.format',
+                'ad_stats.day', 'ads.id as ad_id', 'ads.title', 'ads.format', 'ads.buying_type',
                 DB::raw('COALESCE(clients.name, ads.advertiser) as client'),
-                DB::raw("SUM(CASE WHEN ad_stats.event = 'impression' THEN ad_stats.count ELSE 0 END) as impressions"),
-                DB::raw("SUM(CASE WHEN ad_stats.event = 'click' THEN ad_stats.count ELSE 0 END) as clicks"),
+                ...AdStat::sums(),
             )
             ->get();
 
@@ -68,14 +68,16 @@ class ClientController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Date', 'Client', 'Ad ID', 'Ad', 'Format', 'Impressions', 'Clicks', 'CTR %']);
-            $sum = ['i' => 0, 'c' => 0];
+            $cur = config('app.currency');
+            fputcsv($out, ['Date', 'Client', 'Ad ID', 'Ad', 'Format', 'Buying type', 'Impressions', 'Clicks', 'CTR %', 'Leads', 'Lead rate %', "Spend ($cur)"]);
+            $sum = ['i' => 0, 'c' => 0, 'l' => 0, 's' => 0];
             foreach ($rows as $r) {
-                $sum['i'] += $r->impressions;
-                $sum['c'] += $r->clicks;
-                fputcsv($out, [$r->day, $this->cell($r->client), $r->ad_id, $this->cell($r->title), $r->format, $r->impressions, $r->clicks, $this->ctr($r->clicks, $r->impressions)]);
+                $m = Metrics::from($r);
+                $sum['i'] += $m->impressions; $sum['c'] += $m->clicks; $sum['l'] += $m->leads; $sum['s'] += $m->cost;
+                fputcsv($out, [$r->day, $this->cell($r->client), $r->ad_id, $this->cell($r->title), $r->format, strtoupper((string) $r->buying_type), $m->impressions, $m->clicks, $this->num($m->ctr()), $m->leads, $this->num($m->leadRate()), $this->num($m->spend())]);
             }
-            fputcsv($out, ['Total', '', '', '', '', $sum['i'], $sum['c'], $this->ctr($sum['c'], $sum['i'])]);
+            $t = Metrics::from($sum);
+            fputcsv($out, ['Total', '', '', '', '', '', $t->impressions, $t->clicks, $this->num($t->ctr()), $t->leads, $this->num($t->leadRate()), $this->num($t->spend())]);
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -86,9 +88,7 @@ class ClientController extends Controller
             ->join('ads', 'ads.id', '=', 'ad_stats.ad_id')
             ->whereBetween('ad_stats.day', [$month->toDateString(), $month->endOfMonth()->toDateString()])
             ->groupBy('ads.client_id')
-            ->select('ads.client_id',
-                DB::raw("SUM(CASE WHEN ad_stats.event = 'impression' THEN ad_stats.count ELSE 0 END) as impressions"),
-                DB::raw("SUM(CASE WHEN ad_stats.event = 'click' THEN ad_stats.count ELSE 0 END) as clicks"))
+            ->select('ads.client_id', ...AdStat::sums())
             ->get();
     }
 
@@ -101,9 +101,9 @@ class ClientController extends Controller
             : CarbonImmutable::now()->startOfMonth();
     }
 
-    private function ctr(int $clicks, int $shown): string
+    private function num(?float $v): string
     {
-        return $shown ? number_format($clicks / $shown * 100, 2) : '0.00';
+        return number_format($v ?? 0, 2, '.', '');
     }
 
     private function cell(?string $v): string

@@ -18,15 +18,15 @@ class AdController extends Controller
         $since = now()->subDays($days - 1)->toDateString();
         $totals = DB::table('ad_stats')
             ->where('day', '>=', $since)
-            ->select('ad_id', 'event', DB::raw('SUM(count) as n'))
-            ->groupBy('ad_id', 'event')
+            ->select('ad_id', ...\App\Models\AdStat::sums())
+            ->groupBy('ad_id')
             ->get()
-            ->groupBy('ad_id');
+            ->keyBy('ad_id');
 
         $ads = Ad::orderByDesc('active')->orderByDesc('id')->get()->map(function (Ad $ad) use ($totals) {
-            $rows = $totals->get($ad->id, collect());
-            $ad->impressions = (int) $rows->firstWhere('event', 'impression')?->n;
-            $ad->clicks = (int) $rows->firstWhere('event', 'click')?->n;
+            $ad->metrics = \App\Support\Metrics::from($totals->get($ad->id) ?? []);
+            $ad->impressions = $ad->metrics->impressions;
+            $ad->clicks = $ad->metrics->clicks;
             return $ad;
         });
 
@@ -47,7 +47,7 @@ class AdController extends Controller
 
     public function create()
     {
-        return view('admin.ads.form', ['ad' => new Ad(['format' => 'bar', 'cta' => 'Open', 'color' => '#EC6A92', 'weight' => 10, 'utm' => true, 'active' => true]), 'clients' => $this->clientNames()]);
+        return view('admin.ads.form', ['ad' => new Ad(['format' => 'bar', 'buying_type' => 'fixed', 'cta' => 'Open', 'color' => '#EC6A92', 'weight' => 10, 'utm' => true, 'active' => true]), 'clients' => $this->clientNames()]);
     }
 
     public function store(Request $request)
@@ -134,6 +134,9 @@ class AdController extends Controller
             'daily_cap' => ['nullable', 'integer', 'min:1', 'max:20'],
             'max_impressions' => ['nullable', 'integer', 'min:100', 'max:100000000'],
             'utm' => ['nullable', 'boolean'],
+            'buying_type' => ['nullable', Rule::in(array_keys(Ad::BUYING_TYPES))],
+            'rate' => ['nullable', 'required_if:buying_type,cpm,cpc,cpl', 'integer', 'min:1', 'max:1000000000'],
+            'budget' => ['nullable', 'integer', 'min:1', 'max:100000000000'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'active' => ['nullable', 'boolean'],
@@ -145,6 +148,8 @@ class AdController extends Controller
         $data['active'] = $request->boolean('active');
         $data['utm'] = $request->boolean('utm');
         $data['format'] = $data['format'] ?? 'bar';
+        $data['buying_type'] = $data['buying_type'] ?? 'fixed';
+        if ($data['buying_type'] === 'fixed') $data['rate'] = null;
         $client = \App\Models\Client::named($data['advertiser']);
         $data['client_id'] = $client->id;
         $data['advertiser'] = $client->name;

@@ -101,7 +101,7 @@ class AdsV12Test extends TestCase
 
         $this->assertStringContainsString('Acme', $csv);
         $this->assertStringContainsString("'=HYPERLINK", $csv);
-        $this->assertMatchesRegularExpression('/Total,,,,,2,1,50\.00/', $csv);
+        $this->assertMatchesRegularExpression('/Total,,,,,,2,1,50\.00,0,0\.00,0\.00/', $csv);
         $this->owner()->get('/admin/clients')->assertOk()->assertSee('Acme');
     }
 

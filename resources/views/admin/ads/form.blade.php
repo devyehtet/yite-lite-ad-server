@@ -146,7 +146,33 @@
       </section>
 
       <section class="card">
-        <div class="card-h"><h3><span class="step">3</span>Schedule &amp; delivery</h3></div>
+        <div class="card-h"><h3><span class="step">3</span>Pricing</h3><p class="sub">What the client pays for</p></div>
+        <div class="card-b">
+          <div class="fgrid">
+            <div class="field">
+              <label for="f-buy">Buying type</label>
+              <select id="f-buy" name="buying_type">
+                @foreach (\App\Models\Ad::BUYING_TYPES as $value => $text)
+                  <option value="{{ $value }}" @selected(old('buying_type', $ad->buying_type ?? 'fixed') === $value)>{{ $text }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="field" id="rate-field">
+              <label for="f-rate"><span id="rate-label">Price</span> ({{ config('app.currency') }})</label>
+              <input id="f-rate" type="number" name="rate" min="1" step="1" value="{{ old('rate', $ad->rate) }}">
+            </div>
+            <div class="field">
+              <label for="f-budget">Total budget ({{ config('app.currency') }}) <span class="muted">· optional</span></label>
+              <input id="f-budget" type="number" name="budget" min="1" step="1" value="{{ old('budget', $ad->budget) }}" placeholder="No limit">
+              <span class="hint">The ad stops when its spend reaches this amount.</span>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:10px;font-size:12px;color:var(--text-3)">CPL counts a lead when the client's website calls the lead pixel shown on the ad's report page.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h3><span class="step">4</span>Schedule &amp; delivery</h3></div>
         <div class="card-b">
           <div class="fgrid">
             <div class="field"><label for="f-start">Start <span class="muted">· optional</span></label><input id="f-start" type="datetime-local" name="starts_at" value="{{ old('starts_at', $ad->starts_at?->format('Y-m-d\TH:i')) }}"></div>
@@ -221,6 +247,10 @@
     ['input', 'change', 'blur'].forEach(e => i.addEventListener(e, mark));
     mark();
   });
+  const buy = document.getElementById('f-buy'), rateField = document.getElementById('rate-field');
+  const rateLabels = { cpm: 'Price per 1,000 views', cpc: 'Price per click', cpl: 'Price per lead' };
+  const showRate = () => { rateField.style.display = buy.value === 'fixed' ? 'none' : ''; document.getElementById('rate-label').textContent = rateLabels[buy.value] || 'Price'; };
+  buy.addEventListener('change', showRate); showRate();
   const format = document.getElementById('f-format'), themeCard = document.getElementById('theme-card');
   const showTheme = () => { themeCard.style.display = format.value === 'theme' ? '' : 'none'; };
   format.addEventListener('change', showTheme);

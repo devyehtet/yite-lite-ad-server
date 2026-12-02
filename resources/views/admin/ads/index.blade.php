@@ -10,6 +10,9 @@
   $ctr = $shown ? $clicks / $shown * 100 : 0;
   $prevCtr = $prev['i'] ? $prev['c'] / $prev['i'] * 100 : 0;
   $ctrSeries = array_map(fn ($d) => $d['i'] ? $d['c'] / $d['i'] : 0, $chart);
+  $total = \App\Support\Metrics::from(['i' => $shown, 'c' => $clicks, 'l' => array_sum(array_column($daily, 'l')), 's' => array_sum(array_column($daily, 's'))]);
+  $before = \App\Support\Metrics::from($prev);
+  $money = fn ($v) => \App\Support\Metrics::money($v);
 
   $top = $ads->filter(fn ($a) => $a->impressions >= 100)
     ->sortByDesc(fn ($a) => $a->clicks / $a->impressions)->take(5)->values();
@@ -88,6 +91,26 @@
     @include('admin.partials.spark', ['values' => $ctrSeries])
   </div>
   <div class="kpi">
+    <div class="l">Leads</div>
+    <div class="row"><span class="v">{{ number_format($total->leads) }}</span>@include('admin.partials.delta', ['change' => AdReport::change($total->leads, $before->leads)])</div>
+    @include('admin.partials.spark', ['values' => array_column($chart, 'l')])
+  </div>
+  <div class="kpi">
+    <div class="l">Lead rate</div>
+    <div class="row"><span class="v">{{ \App\Support\Metrics::pct($total->leadRate()) }}</span><span class="delta flat">of clicks</span></div>
+    <div class="foot">Leads divided by clicks</div>
+  </div>
+  <div class="kpi">
+    <div class="l">Spend</div>
+    <div class="row"><span class="v">{{ $money($total->spend()) }}</span>@include('admin.partials.delta', ['change' => AdReport::change($total->spend(), $before->spend())])</div>
+    @include('admin.partials.spark', ['values' => array_column($chart, 's')])
+  </div>
+  <div class="kpi">
+    <div class="l">Cost per result</div>
+    <div class="row"><span class="v" style="font-size:18px">eCPM {{ $money($total->ecpm()) }}</span></div>
+    <div class="foot">CPC {{ $money($total->ecpc()) }} · CPL {{ $money($total->cpl()) }}</div>
+  </div>
+  <div class="kpi">
     <div class="l">Running ads</div>
     <div class="row"><span class="v">{{ $running->count() }}</span><span class="delta flat">of {{ $ads->count() }}</span></div>
     <div class="icons">
@@ -137,7 +160,7 @@
   </div>
   <div class="tbl-scroll">
   <table>
-    <thead><tr><th>Ad</th><th class="hide-sm">Audience</th><th>Status</th><th class="r">Shown</th><th class="r">Clicks</th><th class="r">CTR</th><th></th></tr></thead>
+    <thead><tr><th>Ad</th><th class="hide-sm">Audience</th><th>Status</th><th class="r">Shown</th><th class="r">Clicks</th><th class="r">CTR</th><th class="r">Leads</th><th class="r">Spend</th><th></th></tr></thead>
     <tbody>
     @forelse ($ads as $ad)
       @php [$sc, $sl] = $state($ad); $tags = $audience($ad); $r = $ad->impressions ? $ad->clicks / $ad->impressions : null; @endphp
@@ -145,7 +168,7 @@
         <td>
           <a class="ad" href="{{ route('admin.ads.show', $ad) }}">
             <span class="ad-ic" style="background:{{ $ad->color }}">@if ($ad->image_path)<img src="{{ $ad->imageUrl() }}" alt="">@else{{ $ad->icon ?: '❀' }}@endif</span>
-            <span style="min-width:0"><span class="t my" style="display:block" title="{{ $ad->title }}">{{ $ad->title }}</span><span class="s" style="display:block">{{ $ad->advertiser }}</span></span>
+            <span style="min-width:0"><span class="t my" style="display:block" title="{{ $ad->title }}">{{ $ad->title }}</span><span class="s" style="display:block">{{ $ad->advertiser }} · {{ $ad->buying_type === 'fixed' ? 'Fixed' : strtoupper($ad->buying_type) }}</span></span>
           </a>
         </td>
         <td class="hide-sm">
@@ -165,15 +188,17 @@
         <td class="r">{{ number_format($ad->impressions) }}</td>
         <td class="r">{{ number_format($ad->clicks) }}</td>
         <td class="r">@if ($r === null)<span class="muted">No data</span>@else<span class="ctrc"><span class="meter hide-sm"><div style="width:{{ round(min(1, $r / max($topMax, .0001)) * 100) }}%"></div></span>{{ number_format($r * 100, 1) }}%</span>@endif</td>
+        <td class="r">{{ number_format($ad->metrics->leads) }}</td>
+        <td class="r">{{ $ad->metrics->cost ? $money($ad->metrics->spend()) : '–' }}</td>
         <td class="r" style="white-space:nowrap">
           <a class="ibtn" href="{{ route('admin.ads.show', $ad) }}" title="Report" aria-label="Report">{!! $svg('<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>') !!}</a>
           <a class="ibtn" href="{{ route('admin.ads.edit', $ad) }}" title="Edit" aria-label="Edit">{!! $svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>') !!}</a>
         </td>
       </tr>
     @empty
-      <tr><td colspan="7"><div class="empty"><div class="logo">❀</div>No ads yet.<div style="margin-top:16px"><a class="btn" href="{{ route('admin.ads.create') }}">Create the first ad</a></div></div></td></tr>
+      <tr><td colspan="9"><div class="empty"><div class="logo">❀</div>No ads yet.<div style="margin-top:16px"><a class="btn" href="{{ route('admin.ads.create') }}">Create the first ad</a></div></div></td></tr>
     @endforelse
-    <tr id="nomatch" style="display:none"><td colspan="7"><div class="empty">No ads match your search.</div></td></tr>
+    <tr id="nomatch" style="display:none"><td colspan="9"><div class="empty">No ads match your search.</div></td></tr>
     </tbody>
   </table>
   </div>

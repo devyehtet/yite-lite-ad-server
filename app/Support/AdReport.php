@@ -13,17 +13,19 @@ final class AdReport
         $rows = DB::table('ad_stats')
             ->when($adId, fn ($q) => $q->where('ad_id', $adId))
             ->where('day', '>=', $from->toDateString())
-            ->select('day', 'event', DB::raw('SUM(count) as n'))
-            ->groupBy('day', 'event')
+            ->select('day', ...\App\Models\AdStat::sums())
+            ->groupBy('day')
             ->get();
 
         $out = [];
         for ($d = $from->copy(); $d->lte(now()); $d->addDay()) {
-            $out[$d->toDateString()] = ['i' => 0, 'c' => 0];
+            $out[$d->toDateString()] = ['i' => 0, 'c' => 0, 'l' => 0, 's' => 0];
         }
         foreach ($rows as $r) {
             $key = Carbon::parse($r->day)->toDateString();
-            if (isset($out[$key])) $out[$key][$r->event === 'click' ? 'c' : 'i'] += (int) $r->n;
+            if (isset($out[$key])) {
+                $out[$key] = ['i' => (int) $r->impressions, 'c' => (int) $r->clicks, 'l' => (int) $r->leads, 's' => (int) $r->cost];
+            }
         }
         return $out;
     }
@@ -34,9 +36,9 @@ final class AdReport
             ->when($adId, fn ($q) => $q->where('ad_id', $adId))
             ->where('day', '>=', now()->subDays(2 * $days - 1)->toDateString())
             ->where('day', '<', now()->subDays($days - 1)->toDateString())
-            ->selectRaw("SUM(CASE WHEN event = 'impression' THEN count ELSE 0 END) as i, SUM(CASE WHEN event = 'click' THEN count ELSE 0 END) as c")
+            ->select(...\App\Models\AdStat::sums())
             ->first();
-        return ['i' => (int) ($row->i ?? 0), 'c' => (int) ($row->c ?? 0)];
+        return ['i' => (int) ($row->impressions ?? 0), 'c' => (int) ($row->clicks ?? 0), 'l' => (int) ($row->leads ?? 0), 's' => (int) ($row->cost ?? 0)];
     }
 
     public static function change(float $now, float $before): ?float

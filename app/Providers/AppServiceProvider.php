@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(20)->by('login-hour:'.$request->ip()),
             Limit::perHour(200)->by('login-all'),
         ]);
+        RateLimiter::for('ad-leads', fn (Request $request) => Limit::perMinute(30)->by('lead:'.$request->ip()));
         RateLimiter::for('ad-feed', fn (Request $request) => Limit::perMinute(120)->by('feed:'.$request->ip()));
         RateLimiter::for('ad-events', function (Request $request) {
             $ad = is_scalar($request->input('ad_id')) ? (int) $request->input('ad_id') : 0;

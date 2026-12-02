@@ -9,6 +9,10 @@
   $prevCtr = $prev['i'] ? $prev['c'] / $prev['i'] * 100 : 0;
   $labels = ['genders' => config('segments.genders'), 'ages' => config('segments.ages'), 'countries' => config('segments.countries')];
   $live = $ad->active && ! ($ad->starts_at?->isFuture()) && ! ($ad->ends_at?->isPast());
+  $m = \App\Support\Metrics::from(['i' => $shown, 'c' => $clicks, 'l' => array_sum(array_column($daily, 'l')), 's' => array_sum(array_column($daily, 's'))]);
+  $life = \App\Models\AdStat::lifetime([$ad->id])[$ad->id] ?? ['impressions' => 0, 'cost' => 0];
+  $money = fn ($v) => \App\Support\Metrics::money($v);
+  $pixel = route('api.lead');
 @endphp
 
 @push('head')
@@ -49,6 +53,10 @@
   <div class="kpi"><div class="l">Shown · 30 days</div><div class="row"><span class="v">{{ number_format($shown) }}</span>@include('admin.partials.delta', ['change' => AdReport::change($shown, $prev['i'])])</div>@include('admin.partials.spark', ['values' => array_column($chart, 'i')])</div>
   <div class="kpi"><div class="l">Clicks · 30 days</div><div class="row"><span class="v">{{ number_format($clicks) }}</span>@include('admin.partials.delta', ['change' => AdReport::change($clicks, $prev['c'])])</div>@include('admin.partials.spark', ['values' => array_column($chart, 'c')])</div>
   <div class="kpi"><div class="l">Click rate</div><div class="row"><span class="v">{{ number_format($ctr, 2) }}%</span>@include('admin.partials.delta', ['change' => AdReport::change($ctr, $prevCtr)])</div>@include('admin.partials.spark', ['values' => array_map(fn ($d) => $d['i'] ? $d['c'] / $d['i'] : 0, $chart)])</div>
+  <div class="kpi"><div class="l">Leads · 30 days</div><div class="row"><span class="v">{{ number_format($m->leads) }}</span><span class="delta flat">{{ \App\Support\Metrics::pct($m->leadRate()) }} of clicks</span></div>@include('admin.partials.spark', ['values' => array_column($chart, 'l')])</div>
+  <div class="kpi"><div class="l">Spend · 30 days</div><div class="row"><span class="v">{{ $money($m->spend()) }}</span></div>@include('admin.partials.spark', ['values' => array_column($chart, 's')])</div>
+  <div class="kpi"><div class="l">eCPM</div><div class="row"><span class="v">{{ $money($m->ecpm()) }}</span></div><div class="foot">Cost per 1,000 views</div></div>
+  <div class="kpi"><div class="l">Cost per click / lead</div><div class="row"><span class="v" style="font-size:18px">{{ $money($m->ecpc()) }} · {{ $money($m->cpl()) }}</span></div><div class="foot">CPC · CPL</div></div>
   <div class="kpi"><div class="l">Weight</div><div class="row"><span class="v">{{ $ad->weight }}</span><span class="delta flat">of 100</span></div><div class="foot">Higher is shown more often. Clicks also tune it automatically.</div></div>
 </div>
 
@@ -66,10 +74,34 @@
         <div><dt>Link</dt><dd style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="{{ $ad->url }}" target="_blank" rel="noopener" style="color:var(--green)">{{ parse_url($ad->url, PHP_URL_HOST) }}</a></dd></div>
         <div><dt>Starts</dt><dd>{{ $ad->starts_at?->format('M j, Y H:i') ?? 'Right away' }}</dd></div>
         <div><dt>Ends</dt><dd>{{ $ad->ends_at?->format('M j, Y H:i') ?? 'No end date' }}</dd></div>
+        <div><dt>Pricing</dt><dd>{{ $ad->rateLabel() }}</dd></div>
+        <div><dt>Spent so far</dt><dd>{{ $money($life['cost'] / 1000) }}@if ($ad->budget) of {{ $money((float) $ad->budget) }}@endif</dd></div>
+        <div><dt>Views limit</dt><dd>{{ $ad->max_impressions ? number_format($life['impressions']).' of '.number_format($ad->max_impressions) : 'No limit' }}</dd></div>
+        <div><dt>Per person a day</dt><dd>{{ $ad->daily_cap ?: 'No limit' }}</dd></div>
       </dl>
     </div>
   </section>
 </div>
+
+<section class="card" style="margin-bottom:20px">
+  <div class="card-h"><h3>Lead tracking</h3><p class="sub">Give this to the client's web developer</p></div>
+  <div class="card-b" style="display:grid;gap:12px">
+    <p class="muted" style="font-size:13px">When someone taps the ad, the link gets a random <code>ytl_cid</code> code{{ $ad->utm ? ' and UTM tags' : '' }}. Put this code on every page of the client's site, then call <code>ytlLead()</code> when a form is sent or an order is placed. Each tap counts as one lead at most, within {{ config('app.lead_window_days') }} days.</p>
+    <pre style="margin:0;padding:12px;border-radius:10px;background:rgba(0,0,0,.35);overflow-x:auto;font-size:12px;line-height:1.5"><code>&lt;script&gt;
+(function () {
+  var id = new URLSearchParams(location.search).get('ytl_cid');
+  if (id) try { localStorage.setItem('ytl_cid', id); } catch (e) {}
+  window.ytlLead = function () {
+    var cid; try { cid = localStorage.getItem('ytl_cid'); } catch (e) {}
+    if (!cid) return;
+    new Image().src = '{{ $pixel }}?cid=' + encodeURIComponent(cid);
+    try { localStorage.removeItem('ytl_cid'); } catch (e) {}
+  };
+})();
+&lt;/script&gt;</code></pre>
+    <p class="muted" style="font-size:12.5px">A server can also report a lead with <code>POST {{ $pixel }}</code> and <code>cid</code> in the body.</p>
+  </div>
+</section>
 
 <div class="segs">
 @foreach (['Country' => [$byCountry, 'countries'], 'Gender' => [$byGender, 'genders'], 'Age' => [$byAge, 'ages']] as $title => [$rows, $key])
