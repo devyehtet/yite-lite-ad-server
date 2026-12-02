@@ -11,6 +11,15 @@ class AdStat extends Model
 
     protected $fillable = ['ad_id', 'day', 'event', 'gender', 'age', 'country', 'count'];
 
+    public static function impressions(iterable $adIds): array
+    {
+        $ids = collect($adIds)->all();
+        if (! $ids) return [];
+
+        return DB::table('ad_stats')->whereIn('ad_id', $ids)->where('event', 'impression')
+            ->groupBy('ad_id')->pluck(DB::raw('SUM(count)'), 'ad_id')->map(fn ($n) => (int) $n)->all();
+    }
+
     public static function bump(int $adId, string $event, string $gender, string $age, string $country = ''): void
     {
         DB::table('ad_stats')->upsert(

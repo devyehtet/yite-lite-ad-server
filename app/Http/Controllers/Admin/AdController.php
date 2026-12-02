@@ -47,7 +47,7 @@ class AdController extends Controller
 
     public function create()
     {
-        return view('admin.ads.form', ['ad' => new Ad(['cta' => 'Open', 'color' => '#EC6A92', 'weight' => 10, 'active' => true])]);
+        return view('admin.ads.form', ['ad' => new Ad(['format' => 'bar', 'cta' => 'Open', 'color' => '#EC6A92', 'weight' => 10, 'utm' => true, 'active' => true]), 'clients' => $this->clientNames()]);
     }
 
     public function store(Request $request)
@@ -58,7 +58,7 @@ class AdController extends Controller
 
     public function edit(Ad $ad)
     {
-        return view('admin.ads.form', compact('ad'));
+        return view('admin.ads.form', ['ad' => $ad, 'clients' => $this->clientNames()]);
     }
 
     public function update(Request $request, Ad $ad)
@@ -98,11 +98,18 @@ class AdController extends Controller
         ]);
     }
 
+    private function clientNames()
+    {
+        return \App\Models\Client::orderBy('name')->pluck('name');
+    }
+
     private function validated(Request $request, ?Ad $ad = null): array
     {
         $keys = fn (string $segment) => array_keys(config("segments.$segment"));
 
+        $color = ['regex:/\A#[0-9A-Fa-f]{6}\z/'];
         $data = $request->validate([
+            'format' => ['nullable', Rule::in(array_keys(Ad::FORMATS))],
             'advertiser' => ['required', 'string', 'max:80'],
             'title' => ['required', 'string', 'max:60'],
             'body' => ['nullable', 'string', 'max:120'],
@@ -118,7 +125,15 @@ class AdController extends Controller
             'countries' => ['nullable', 'array'], 'countries.*' => [Rule::in($keys('countries'))],
             'languages' => ['nullable', 'array'], 'languages.*' => [Rule::in($keys('languages'))],
             'dayparts' => ['nullable', 'array'], 'dayparts.*' => [Rule::in($keys('dayparts'))],
+            'theme_bg_top' => ['required_if:format,theme', 'nullable', ...$color],
+            'theme_bg_bottom' => ['required_if:format,theme', 'nullable', ...$color],
+            'theme_key' => ['required_if:format,theme', 'nullable', ...$color],
+            'theme_key_text' => ['required_if:format,theme', 'nullable', ...$color],
+            'theme_accent' => ['required_if:format,theme', 'nullable', ...$color],
             'weight' => ['required', 'integer', 'min:1', 'max:100'],
+            'daily_cap' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'max_impressions' => ['nullable', 'integer', 'min:100', 'max:100000000'],
+            'utm' => ['nullable', 'boolean'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'active' => ['nullable', 'boolean'],
@@ -128,6 +143,19 @@ class AdController extends Controller
             $data[$f] = array_values($data[$f] ?? []) ?: null;
         }
         $data['active'] = $request->boolean('active');
+        $data['utm'] = $request->boolean('utm');
+        $data['format'] = $data['format'] ?? 'bar';
+        $client = \App\Models\Client::named($data['advertiser']);
+        $data['client_id'] = $client->id;
+        $data['advertiser'] = $client->name;
+        $data['theme'] = $data['format'] === 'theme' ? [
+            'bg_top' => strtoupper($data['theme_bg_top']),
+            'bg_bottom' => strtoupper($data['theme_bg_bottom']),
+            'key' => strtoupper($data['theme_key']),
+            'key_text' => strtoupper($data['theme_key_text']),
+            'accent' => strtoupper($data['theme_accent']),
+        ] : null;
+        foreach (['theme_bg_top', 'theme_bg_bottom', 'theme_key', 'theme_key_text', 'theme_accent'] as $k) unset($data[$k]);
 
         if ($request->hasFile('image')) {
             if ($ad?->image_path) Ad::disk()->delete($ad->image_path);

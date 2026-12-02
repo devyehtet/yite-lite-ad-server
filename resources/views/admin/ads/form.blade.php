@@ -59,6 +59,15 @@
         <div class="card-b">
           <div class="fgrid">
             <div class="field full">
+              <label for="f-format">Format</label>
+              <select id="f-format" name="format">
+                @foreach (\App\Models\Ad::FORMATS as $value => $text)
+                  <option value="{{ $value }}" @selected(old('format', $ad->format ?? 'bar') === $value)>{{ $text }}</option>
+                @endforeach
+              </select>
+              <span class="hint">Sponsored theme: a keyboard theme in the brand colours, listed first in the app's theme picker. The title is the theme name.</span>
+            </div>
+            <div class="field full">
               <div class="with-count"><label for="f-title">Title</label><span class="counter" data-for="f-title">0/60</span></div>
               <input id="f-title" data-p="t" type="text" name="title" value="{{ old('title', $ad->title) }}" required maxlength="60" placeholder="e.g. ပန်းပွင့် Theme အသစ်တွေ 🌸">
             </div>
@@ -93,12 +102,29 @@
             </div>
             <div class="field">
               <label for="f-adv">Advertiser</label>
-              <input id="f-adv" type="text" name="advertiser" value="{{ old('advertiser', $ad->advertiser) }}" required maxlength="80">
+              <input id="f-adv" type="text" name="advertiser" value="{{ old('advertiser', $ad->advertiser) }}" required maxlength="80" list="client-list" autocomplete="off">
+              <datalist id="client-list">@foreach ($clients as $name)<option value="{{ $name }}">@endforeach</datalist>
+              <span class="hint">Client name. A new name adds a new client.</span>
             </div>
             <div class="field">
               <label for="f-url">Link</label>
               <input id="f-url" type="url" name="url" value="{{ old('url', $ad->url) }}" required placeholder="https://">
             </div>
+          </div>
+        </div>
+      </section>
+
+      @php $theme = old('theme_bg_top') ? null : ($ad->theme ?? []); @endphp
+      <section class="card" id="theme-card">
+        <div class="card-h"><h3>Theme colours</h3><p class="sub">Only for sponsored themes</p></div>
+        <div class="card-b">
+          <div class="fgrid">
+            @foreach (['bg_top' => ['Background top', '#FFF0F5'], 'bg_bottom' => ['Background bottom', '#F9C6D6'], 'key' => ['Keys', '#FFFFFF'], 'key_text' => ['Key letters', '#2B1A22'], 'accent' => ['Accent (enter key)', '#EC6A92']] as $k => [$label, $default])
+              <div class="field">
+                <label for="f-theme-{{ $k }}">{{ $label }}</label>
+                <div class="color-in"><input id="f-theme-{{ $k }}" type="color" name="theme_{{ $k }}" value="{{ old('theme_'.$k, $theme[$k] ?? $default) }}"></div>
+              </div>
+            @endforeach
           </div>
         </div>
       </section>
@@ -126,6 +152,9 @@
             <div class="field"><label for="f-start">Start <span class="muted">· optional</span></label><input id="f-start" type="datetime-local" name="starts_at" value="{{ old('starts_at', $ad->starts_at?->format('Y-m-d\TH:i')) }}"></div>
             <div class="field"><label for="f-end">End <span class="muted">· optional</span></label><input id="f-end" type="datetime-local" name="ends_at" value="{{ old('ends_at', $ad->ends_at?->format('Y-m-d\TH:i')) }}"></div>
             <div class="field"><label for="f-weight">Weight</label><input id="f-weight" type="number" name="weight" min="1" max="100" value="{{ old('weight', $ad->weight) }}"><span class="hint">1–100</span></div>
+            <div class="field"><label for="f-cap">Times a day per person <span class="muted">· optional</span></label><input id="f-cap" type="number" name="daily_cap" min="1" max="20" value="{{ old('daily_cap', $ad->daily_cap) }}" placeholder="No limit"><span class="hint">Counted on the phone</span></div>
+            <div class="field"><label for="f-max">Stop after this many views <span class="muted">· optional</span></label><input id="f-max" type="number" name="max_impressions" min="100" value="{{ old('max_impressions', $ad->max_impressions) }}" placeholder="No limit"></div>
+            <div class="field"><span class="lbl">Tracking</span><label class="check" style="height:40px"><input type="checkbox" name="utm" value="1" @checked(old('utm', $ad->utm ?? true))> Add UTM tags to the link</label></div>
             <div class="field"><span class="lbl">Status</span><label class="check" style="height:40px"><input type="checkbox" name="active" value="1" @checked(old('active', $ad->active))> Running</label></div>
           </div>
         </div>
@@ -192,6 +221,9 @@
     ['input', 'change', 'blur'].forEach(e => i.addEventListener(e, mark));
     mark();
   });
-  sync(); reach();
+  const format = document.getElementById('f-format'), themeCard = document.getElementById('theme-card');
+  const showTheme = () => { themeCard.style.display = format.value === 'theme' ? '' : 'none'; };
+  format.addEventListener('change', showTheme);
+  sync(); reach(); showTheme();
 </script>
 @endpush

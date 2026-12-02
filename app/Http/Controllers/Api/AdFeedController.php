@@ -17,18 +17,21 @@ class AdFeedController extends Controller
         $audience = Audience::fromRequest($request);
 
         $ads = Ad::running()->get()->filter(fn (Ad $ad) => $ad->matches($audience))->values();
+        $shown = AdStat::impressions($ads->whereNotNull('max_impressions')->pluck('id'));
+        $ads = $ads->reject(fn (Ad $ad) => $ad->reachedTotalCap($shown[$ad->id] ?? 0))->values();
         $factors = AdOptimizer::factors($ads->pluck('id'), $audience->country);
 
-        $feed = $ads
+        $feed = fn ($list, int $limit) => $list
             ->map(fn (Ad $ad) => $ad->toFeed($factors[$ad->id] ?? 1.0))
             ->sortByDesc('weight')
-            ->take(20)
+            ->take($limit)
             ->values();
 
         return response()->json([
             'refresh_minutes' => 30,
             'country' => $audience->country,
-            'ads' => $feed,
+            'ads' => $feed($ads->reject(fn (Ad $ad) => $ad->isTheme()), 20),
+            'themes' => $feed($ads->filter(fn (Ad $ad) => $ad->isTheme()), 6),
         ])->header('Cache-Control', 'no-store');
     }
 

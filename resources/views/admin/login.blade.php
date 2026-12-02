@@ -45,7 +45,8 @@
       @if ($errors->any())<div class="err">{{ $errors->first() }}</div>@endif
       <form method="post" action="{{ route('admin.login') }}" class="stack" style="gap:16px">
         @csrf
-        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autofocus required autocomplete="current-password"></div>
+        <div class="field"><label for="email">Email <span class="muted">· leave empty for the owner password</span></label><input id="email" type="email" name="email" value="{{ old('email') }}" autofocus autocomplete="username"></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
         <button class="btn lg block">Log in</button>
       </form>
     </div>

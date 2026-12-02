@@ -170,7 +170,7 @@ th.r, td.r { text-align: right; font-variant-numeric: tabular-nums; }
 .field .hint { font-size: 12px; color: var(--text-3); }
 .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
 .fgrid .full { grid-column: 1 / -1; }
-input[type=text], input[type=url], input[type=number], input[type=password], input[type=search], input[type=datetime-local], textarea {
+input[type=text], input[type=url], input[type=number], input[type=password], input[type=search], input[type=datetime-local], input[type=email], select, textarea {
   width: 100%; height: 40px; padding: 0 12px; border-radius: var(--r-sm); font: inherit; color: var(--text); outline: none; color-scheme: dark;
   background: rgba(0, 0, 0, .28); border: 1px solid var(--border-2); transition: border-color .15s, box-shadow .15s, background .15s; }
 input::placeholder { color: #5C7359; }
@@ -249,10 +249,14 @@ input[type=checkbox] { accent-color: var(--green); width: 16px; height: 16px; ma
     <nav class="nav">
       <a class="{{ request()->routeIs('admin.ads.index') ? 'on' : '' }}" href="{{ route('admin.ads.index') }}" title="Overview">{!! $svgIcon('<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>') !!}<span>Overview</span></a>
       <a class="{{ request()->routeIs('admin.ads.create') ? 'on' : '' }}" href="{{ route('admin.ads.create') }}" title="New ad">{!! $svgIcon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h7M7 14h4"/>') !!}<span>New ad</span></a>
+      <a class="{{ request()->routeIs('admin.clients.*') ? 'on' : '' }}" href="{{ route('admin.clients.index') }}" title="Clients and reports">{!! $svgIcon('<path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M8 8h8M8 12h8M8 16h5"/>') !!}<span>Clients &amp; reports</span></a>
+      @if ($me['owner'] ?? false)
+      <a class="{{ request()->routeIs('admin.users.*') ? 'on' : '' }}" href="{{ route('admin.users.index') }}" title="Staff">{!! $svgIcon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>') !!}<span>Staff</span></a>
+      @endif
     </nav>
     <div class="side-foot">
-      <span class="avatar">A</span>
-      <span class="who"><b>Admin</b><small>Yite Lite team</small></span>
+      <span class="avatar">{{ mb_strtoupper(mb_substr($me['name'] ?? 'A', 0, 1)) }}</span>
+      <span class="who"><b>{{ $me['name'] ?? 'Admin' }}</b><small>{{ $me['role'] ?? 'Owner' }}</small></span>
       <form method="post" action="{{ route('admin.logout') }}">@csrf
         <button class="ibtn" title="Log out" aria-label="Log out">{!! $svgIcon('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/>') !!}</button>
       </form>
