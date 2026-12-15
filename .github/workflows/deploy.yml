@@ -1,0 +1,67 @@
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install SSH deployment tools
+        run: sudo apt-get update && sudo apt-get install -y sshpass rsync
+
+      - name: Deploy application
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DO_HOST }}
+          DEPLOY_USER: ${{ secrets.DO_USERNAME }}
+          SSHPASS: ${{ secrets.DO_PASSWORD }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
+          DEPLOY_PORT: ${{ vars.DO_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.DO_DEPLOY_PATH || '/var/www/yite-lite-ad-server' }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Set DO_HOST}"
+          : "${DEPLOY_USER:?Set DO_USERNAME}"
+          : "${SSHPASS:?Set DO_PASSWORD}"
+          : "${DEPLOY_KNOWN_HOSTS:?Set DO_KNOWN_HOSTS}"
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$DEPLOY_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]
+          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]]
+          [[ "$DEPLOY_PATH" =~ ^/[a-zA-Z0-9_/-]+$ && "$DEPLOY_PATH" != / && "$DEPLOY_PATH" != *..* ]]
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          export RSYNC_RSH="sshpass -e ssh -p $DEPLOY_PORT -o StrictHostKeyChecking=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=30"
+          remote="$DEPLOY_USER@$DEPLOY_HOST"
+          ssh_options=(-p "$DEPLOY_PORT" -o StrictHostKeyChecking=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=30)
+
+          # Require an explicitly provisioned application directory and production config.
+          sshpass -e ssh "${ssh_options[@]}" "$remote" \
+            "test -d '$DEPLOY_PATH' && test -f '$DEPLOY_PATH/.env' && command -v php && command -v composer && command -v rsync"
+
+          rsync -az --delete --no-owner --no-group \
+            --exclude='/.git/' --exclude='/.github/' --exclude='/.env' \
+            --exclude='/.env.*' --exclude='/vendor/' --exclude='/storage/' \
+            --exclude='/bootstrap/cache/*.php' --exclude='/public/storage' \
+            --exclude='/database/*.sqlite*' \
+            ./ "$remote:$DEPLOY_PATH/"
+
+          sshpass -e ssh "${ssh_options[@]}" "$remote" \
+            "cd '$DEPLOY_PATH' && bash deploy/droplet-deploy.sh"
