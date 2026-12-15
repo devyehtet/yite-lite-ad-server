@@ -4,9 +4,9 @@ The GitHub Actions workflow deploys pushes to `main`. You can also run **Deploy 
 
 ## Prepare the droplet once
 
-- Install PHP 8.3 or newer with the extensions required by `composer.lock`, Composer 2, rsync, and a web server with PHP-FPM. Configure the web server document root as `/var/www/yite-lite-ad-server/public`.
+- Install PHP 8.3 or newer with the extensions required by `composer.lock`, Composer 2, rsync, and a web server with PHP-FPM. Configure the web server document root as `/var/www/yite-lite-ads/public`.
 - Create a deployment user with SSH password authentication enabled. Give that user write access to the application directory. Give the PHP-FPM user write access to `storage` and `bootstrap/cache` using a shared group or ACLs.
-- Create `/var/www/yite-lite-ad-server` and place your production `.env` there before the first run. Use `.env.example` as a template, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, database credentials, and a permanent `APP_KEY`. Generate the key once with `php artisan key:generate` after the application is available, or generate one locally with `php artisan key:generate --show`. Never regenerate it on each deploy.
+- Create `/var/www/yite-lite-ads` and place your production `.env` there before the first run. Use `.env.example` as a template, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, database credentials, and a permanent `APP_KEY`. Generate the key once with `php artisan key:generate` after the application is available, or generate one locally with `php artisan key:generate --show`. Never regenerate it on each deploy.
 - If using SQLite, create `database/database.sqlite` before the first migration and make its directory writable by PHP-FPM. Set `DB_DATABASE` to its absolute path. Back up the database before deployments.
 - Allow SSH access from the Actions runner. Configure the Laravel scheduler to run `php artisan schedule:run` every minute, and manage queue workers with Supervisor or systemd if used.
 - If PHP OPcache timestamp validation is disabled, arrange a PHP-FPM reload as part of deployment before using this workflow. The script does not run sudo or reload services.
@@ -29,7 +29,7 @@ Optional environment variables:
 | Variable | Default |
 | --- | --- |
 | `DO_PORT` | `22` |
-| `DO_DEPLOY_PATH` | `/var/www/yite-lite-ad-server` |
+| `DO_DEPLOY_PATH` | `/var/www/yite-lite-ads` |
 
 The path must be a dedicated absolute application directory using letters, digits, underscores, hyphens, and slashes. Configure environment deployment branch rules to allow only `main`.
 

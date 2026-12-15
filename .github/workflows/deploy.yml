@@ -33,7 +33,7 @@ jobs:
           SSHPASS: ${{ secrets.DO_PASSWORD }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
           DEPLOY_PORT: ${{ vars.DO_PORT || '22' }}
-          DEPLOY_PATH: ${{ vars.DO_DEPLOY_PATH || '/var/www/yite-lite-ad-server' }}
+          DEPLOY_PATH: ${{ vars.DO_DEPLOY_PATH || '/var/www/yite-lite-ads' }}
         run: |
           set -euo pipefail
           : "${DEPLOY_HOST:?Set DO_HOST}"
