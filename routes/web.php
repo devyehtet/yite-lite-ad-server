@@ -4,9 +4,10 @@ use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/admin');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::view('privacy', 'privacy')->name('privacy');
 
 Route::prefix('admin')->name('admin.')->group(function () {
