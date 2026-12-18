@@ -11,8 +11,14 @@ class HealthTest extends TestCase
         $this->get('/up')->assertOk();
     }
 
-    public function test_home_sends_people_to_the_admin(): void
+    public function test_home_shows_the_yitelite_landing_page(): void
     {
-        $this->get('/')->assertRedirect('/admin');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('YiteLite', false)
+            ->assertSee('မြန်မာကီးဘုတ်', false)
+            ->assertSee('nonce="', false)
+            ->assertSee('/privacy', false)
+            ->assertDontSee('https://yitelite.net/privacy', false);
     }
 }
