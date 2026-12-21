@@ -35,6 +35,7 @@ return [
     'admin_password' => env('ADMIN_PASSWORD', ''),
     'admin_password_hash' => env('ADMIN_PASSWORD_HASH', ''),
     'support_email' => env('SUPPORT_EMAIL', ''),
+    'contact_to' => env('CONTACT_TO', ''),
     'currency' => env('AD_CURRENCY', 'MMK'),
     'lead_window_days' => (int) env('LEAD_WINDOW_DAYS', 30),
     'backup_disk' => env('BACKUP_DISK', 'local'),

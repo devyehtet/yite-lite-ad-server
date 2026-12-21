@@ -4,10 +4,14 @@ use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('thank-you', [HomeController::class, 'thanks'])->name('thanks');
+Route::get('contact/captcha', [ContactController::class, 'captcha'])->name('contact.captcha');
+Route::post('api/contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 Route::view('privacy', 'privacy')->name('privacy');
 
 Route::prefix('admin')->name('admin.')->group(function () {
