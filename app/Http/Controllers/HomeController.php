@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Vite;
 
@@ -12,17 +13,23 @@ class HomeController extends Controller
         $html = $this->landing('yitelite.html');
         $nonce = e(Vite::cspNonce());
         $token = e(csrf_token());
+        $siteKey = e(Setting::recaptchaSiteKey());
 
         $html = preg_replace('/<script>/', '<script nonce="'.$nonce.'">', $html, 1);
         $html = str_replace('href="https://yitelite.net/privacy"', 'href="/privacy"', $html);
         $html = str_replace(
             '</head>',
-            '<style>#contact .captcha img{display:block;width:160px;height:48px;margin:8px 0;border-radius:12px;background:#fff;cursor:pointer}#contact .captcha input{max-width:160px}</style></head>',
+            '<style>#contact .g-recaptcha{margin:8px 0 18px}</style></head>',
             $html
         );
+
+        $widget = $siteKey !== ''
+            ? '<div class="g-recaptcha" data-sitekey="'.$siteKey.'"></div>'
+            : '<p data-en="The contact form is not ready yet.">ဆက်သွယ်ရန် ဖောင် အဆင်သင့် မဖြစ်သေးပါ။</p>';
+
         $html = str_replace(
             '<button class="cta" data-en="Send message">စာပို့ရန်</button>',
-            '<label class="captcha"><span data-en="Type the answer">ပုံထဲက အဖြေ ရိုက်ပါ</span><img id="captcha" src="/contact/captcha" alt="Captcha" width="160" height="48"><input name="captcha" inputmode="numeric" autocomplete="off" required maxlength="3"></label><button class="cta" data-en="Send message">စာပို့ရန်</button>',
+            $widget.'<button class="cta" data-en="Send message">စာပို့ရန်</button>',
             $html
         );
         $html = str_replace(
@@ -32,14 +39,17 @@ class HomeController extends Controller
         );
         $html = str_replace(
             "finally{btn.disabled=false}};",
-            "finally{btn.disabled=false;let c=document.getElementById('captcha');if(c)c.src='/contact/captcha?'+Date.now()}};",
+            "finally{btn.disabled=false;if(window.grecaptcha)grecaptcha.reset()}};",
             $html
         );
-        $html = str_replace(
-            '</body>',
-            '<script nonce="'.$nonce.'">document.getElementById("captcha")?.addEventListener("click",()=>{document.getElementById("captcha").src="/contact/captcha?"+Date.now()});</script></body>',
-            $html
-        );
+
+        if ($siteKey !== '') {
+            $html = str_replace(
+                '</body>',
+                '<script nonce="'.$nonce.'" src="https://www.google.com/recaptcha/api.js" async defer></script></body>',
+                $html
+            );
+        }
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',

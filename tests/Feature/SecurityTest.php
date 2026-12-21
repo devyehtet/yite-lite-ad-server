@@ -80,6 +80,7 @@ class SecurityTest extends TestCase
         $this->put("/admin/ads/{$ad->id}", $this->form())->assertRedirect('/admin/login');
         $this->patch("/admin/ads/{$ad->id}/toggle")->assertRedirect('/admin/login');
         $this->delete("/admin/ads/{$ad->id}")->assertRedirect('/admin/login');
+        $this->get('/admin/settings')->assertRedirect('/admin/login');
         $this->assertDatabaseCount('ads', 1);
     }
 
