@@ -19,6 +19,17 @@ class HealthTest extends TestCase
             ->assertSee('မြန်မာကီးဘုတ်', false)
             ->assertSee('nonce="', false)
             ->assertSee('/privacy', false)
-            ->assertDontSee('https://yitelite.net/privacy', false);
+            ->assertDontSee('https://yitelite.net/privacy', false)
+            ->assertSee('name="captcha"', false);
+    }
+
+    public function test_thank_you_page_is_public(): void
+    {
+        $this->get('/thank-you')
+            ->assertOk()
+            ->assertSee('ကျေးဇူးတင်ပါတယ်', false)
+            ->assertSee('nonce="', false)
+            ->assertSee('href="/"', false)
+            ->assertDontSee('https://yitelite.net/', false);
     }
 }
