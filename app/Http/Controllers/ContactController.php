@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class ContactController extends Controller
 {
@@ -28,14 +29,40 @@ class ContactController extends Controller
         $recipients = ContactRecipient::query()->orderBy('id')->pluck('email')->all();
         abort_if($recipients === [], 500);
 
-        Mail::to($recipients)->send(new ContactMessage(
-            $data['name'],
-            $data['email'],
-            $data['message'],
-            $data['lang'] ?? 'my',
-        ));
+        $this->useResend();
+
+        try {
+            Mail::to($recipients)->send(new ContactMessage(
+                $data['name'],
+                $data['email'],
+                $data['message'],
+                $data['lang'] ?? 'my',
+            ));
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['saved' => false], 500);
+        }
 
         return response()->json(['saved' => true]);
+    }
+
+    private function useResend(): void
+    {
+        $key = Setting::resendApiKey();
+        if ($key === '') {
+            return;
+        }
+
+        config([
+            'services.resend.key' => $key,
+            'mail.default' => 'resend',
+            'mail.from.address' => Setting::mailFrom(),
+        ]);
+
+        if (! app()->environment('testing')) {
+            Mail::forgetMailers();
+        }
     }
 
     private function assertRecaptcha(Request $request, string $token): void

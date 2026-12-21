@@ -29,7 +29,24 @@ class ContactTest extends TestCase
         $this->assertSame('site-key', Setting::recaptchaSiteKey());
         $this->assertSame('secret-key', Setting::recaptchaSecret());
         $this->assertEqualsCanonicalizing(['mail1@example.com', 'mail2@example.com'], ContactRecipient::pluck('email')->all());
-        $this->owner()->get('/admin/settings')->assertOk()->assertSee('mail1@example.com')->assertSee('mail2@example.com');
+        $this->owner()->get('/admin/settings')->assertOk()->assertSee('mail1@example.com')->assertSee('mail2@example.com')->assertSee('Resend');
+    }
+
+    public function test_owner_can_save_the_resend_api_key(): void
+    {
+        $this->owner()->put('/admin/settings/resend', [
+            'resend_api_key' => 're_test_key',
+            'mail_from' => 'noreply@yitelite.net',
+        ])->assertRedirect();
+
+        $this->assertSame('re_test_key', Setting::resendApiKey());
+        $this->assertSame('noreply@yitelite.net', Setting::mailFrom());
+        $this->owner()->put('/admin/settings/resend', [
+            'mail_from' => 'hello@yitelite.net',
+        ])->assertRedirect();
+        $this->assertSame('re_test_key', Setting::resendApiKey());
+        $this->assertSame('hello@yitelite.net', Setting::mailFrom());
+        $this->owner()->get('/admin/settings')->assertOk()->assertDontSee('re_test_key');
     }
 
     public function test_staff_cannot_open_settings(): void
@@ -43,6 +60,7 @@ class ContactTest extends TestCase
         Mail::fake();
         Http::fake(['https://www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
         Setting::saveRecaptcha('site-key', 'secret-key');
+        Setting::saveResend('re_test_key', 'noreply@yitelite.net');
         ContactRecipient::create(['email' => 'mail1@example.com']);
         ContactRecipient::create(['email' => 'mail2@example.com']);
 
