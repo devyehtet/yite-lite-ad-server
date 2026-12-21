@@ -20,7 +20,7 @@ class HealthTest extends TestCase
             ->assertSee('nonce="', false)
             ->assertSee('/privacy', false)
             ->assertDontSee('https://yitelite.net/privacy', false)
-            ->assertSee('name="captcha"', false);
+            ->assertSee('id="contact"', false);
     }
 
     public function test_thank_you_page_is_public(): void

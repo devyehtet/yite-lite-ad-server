@@ -16,10 +16,12 @@ class SecurityHeaders
 
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'",
+            "script-src 'self' 'nonce-{$nonce}' 'strict-dynamic' https://www.google.com https://www.gstatic.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https:",
+            "connect-src 'self' https://www.google.com",
+            "frame-src https://www.google.com https://recaptcha.google.com",
             "object-src 'none'",
             "base-uri 'none'",
             "form-action 'self'",
@@ -27,7 +29,7 @@ class SecurityHeaders
         ]));
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         if ($request->is('admin', 'admin/*')) {
             $response->headers->set('Cache-Control', 'no-store, private');
