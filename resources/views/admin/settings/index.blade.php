@@ -13,7 +13,7 @@
 <div class="head">
   <div class="t">
     <h1>Settings <span class="my">ဆက်တင်</span></h1>
-    <p>Google reCAPTCHA for the contact form, and the mail addresses that receive those messages.</p>
+    <p>Google reCAPTCHA, Resend mail, and the addresses that receive contact form messages.</p>
   </div>
 </div>
 
@@ -36,6 +36,29 @@
         </div>
       </div>
       <button class="btn">Save reCAPTCHA</button>
+    </form>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:20px">
+  <div class="card-h">
+    <h3>Resend</h3>
+    <p class="sub">Paste the Resend API key. Contact form mail is sent with Resend from this address.</p>
+  </div>
+  <div class="card-b">
+    <form method="post" action="{{ route('admin.settings.resend') }}">
+      @csrf @method('PUT')
+      <div class="fgrid">
+        <div class="field">
+          <label for="resend_api_key">API key</label>
+          <input id="resend_api_key" type="password" name="resend_api_key" maxlength="200" placeholder="{{ $hasResendKey ? 'Leave blank to keep the current key' : 're_...' }}" {{ $hasResendKey ? '' : 'required' }} autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="mail_from">From email</label>
+          <input id="mail_from" type="email" name="mail_from" value="{{ old('mail_from', $mailFrom) }}" maxlength="254" required>
+        </div>
+      </div>
+      <button class="btn">Save Resend</button>
     </form>
   </div>
 </section>

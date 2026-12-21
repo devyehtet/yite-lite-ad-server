@@ -39,7 +39,39 @@ class Setting extends Model
 
     public static function recaptchaSecret(): string
     {
-        $stored = static::getValue('recaptcha_secret');
+        return static::secret('recaptcha_secret');
+    }
+
+    public static function recaptchaReady(): bool
+    {
+        return static::recaptchaSiteKey() !== '' && static::recaptchaSecret() !== '';
+    }
+
+    public static function saveRecaptcha(string $siteKey, ?string $secret): void
+    {
+        static::putValue('recaptcha_site_key', $siteKey);
+        static::saveSecret('recaptcha_secret', $secret);
+    }
+
+    public static function resendApiKey(): string
+    {
+        return static::secret('resend_api_key');
+    }
+
+    public static function mailFrom(): string
+    {
+        return (string) static::getValue('mail_from', (string) config('mail.from.address', ''));
+    }
+
+    public static function saveResend(?string $apiKey, string $from): void
+    {
+        static::saveSecret('resend_api_key', $apiKey);
+        static::putValue('mail_from', $from);
+    }
+
+    private static function secret(string $key): string
+    {
+        $stored = static::getValue($key);
         if ($stored === null || $stored === '') {
             return '';
         }
@@ -51,16 +83,10 @@ class Setting extends Model
         }
     }
 
-    public static function recaptchaReady(): bool
+    private static function saveSecret(string $key, ?string $value): void
     {
-        return static::recaptchaSiteKey() !== '' && static::recaptchaSecret() !== '';
-    }
-
-    public static function saveRecaptcha(string $siteKey, ?string $secret): void
-    {
-        static::putValue('recaptcha_site_key', $siteKey);
-        if ($secret !== null && $secret !== '') {
-            static::putValue('recaptcha_secret', Crypt::encryptString($secret));
+        if ($value !== null && $value !== '') {
+            static::putValue($key, Crypt::encryptString($value));
         }
     }
 }

@@ -34,6 +34,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('settings/recaptcha', [SettingController::class, 'updateRecaptcha'])->name('settings.recaptcha');
+        Route::put('settings/resend', [SettingController::class, 'updateResend'])->name('settings.resend');
         Route::post('settings/recipients', [SettingController::class, 'storeRecipient'])->name('settings.recipients.store');
         Route::delete('settings/recipients/{recipient}', [SettingController::class, 'destroyRecipient'])->name('settings.recipients.destroy');
     });
