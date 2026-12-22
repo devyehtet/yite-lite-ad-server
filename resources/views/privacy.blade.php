@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy · Yite Lite - Keyboard</title>
+<link rel="icon" href="/logo/fav.jpg" type="image/jpeg">
 <style>
   body { margin: 0; background: #F6FAF4; color: #1B2A1A; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans Myanmar", "Padauk", sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }

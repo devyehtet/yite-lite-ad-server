@@ -20,7 +20,9 @@ class HealthTest extends TestCase
             ->assertSee('nonce="', false)
             ->assertSee('/privacy', false)
             ->assertDontSee('https://yitelite.net/privacy', false)
-            ->assertSee('id="contact"', false);
+            ->assertSee('id="contact"', false)
+            ->assertSee('/logo/navlogo.png', false)
+            ->assertSee('/logo/fav.jpg', false);
     }
 
     public function test_thank_you_page_is_public(): void
@@ -30,6 +32,7 @@ class HealthTest extends TestCase
             ->assertSee('ကျေးဇူးတင်ပါတယ်', false)
             ->assertSee('nonce="', false)
             ->assertSee('href="/"', false)
-            ->assertDontSee('https://yitelite.net/', false);
+            ->assertDontSee('https://yitelite.net/', false)
+            ->assertSee('/logo/fav.jpg', false);
     }
 }
