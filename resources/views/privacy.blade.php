@@ -21,10 +21,10 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="date">Yite Lite - Keyboard and Yite Lite Ads · Last updated 2 December 2026</p>
+  <p class="date">Yite Lite - Keyboard and Yite Lite Ads · Last updated 28 December 2026</p>
 
   <h2>What we never collect</h2>
-  <p>The keyboard never sends what you type to us or to anyone else. That includes messages, passwords, search words, the names of the apps you type in, your contacts, your phone number, your name and any phone or advertising ID. Ads are hidden in password, email, number and phone fields.</p>
+  <p>The keyboard never sends what you type to us or to anyone else. That includes messages, passwords, search words, the names of the apps you type in, your contacts, your phone number and your name. Ads are hidden in password, email, number and phone fields.</p>
 
   <h2>What the keyboard sends to show ads</h2>
   <table>
@@ -38,8 +38,12 @@
   </table>
   <p>We store views and clicks only as daily totals per ad and group (for example "Thailand, 25 to 34"). We cannot link them to a person or a phone. Our server sees your internet address when the keyboard connects, as every website does; we use it only to stop abuse and do not keep it with ad data.</p>
 
+  <h2>What we count with Google Firebase</h2>
+  <p>We use Google Analytics for Firebase to see how many people really use Yite Lite and which ad campaign brought them. It counts opening the app, turning on the keyboard, choosing it, using it on a given day, and sending a sticker, card or video. It never gets what you type, the picture itself, or the app you are in.</p>
+  <p>Google receives these counts with an app ID made for this app, your phone's advertising ID, the phone model, Android version, language, and rough location worked out from your internet address. We use them for statistics and to measure our own ads, and do not use them to show you ads chosen for you. <a href="https://policies.google.com/technologies/partner-sites">How Google uses this information</a>.</p>
+
   <h2>Your choices</h2>
-  <p>In the app, open Ad choices. You can turn off ads chosen for you; you then see general ads and the topics worked out on your phone are deleted. You can clear your gender and age at any time. Tapping ✕ on an ad hides ads for 30 minutes.</p>
+  <p>In the app, open Ad choices. You can turn off ads chosen for you; you then see general ads, the topics worked out on your phone are deleted, and Firebase counting stops. You can also delete the advertising ID in your phone's settings. You can clear your gender and age at any time. Tapping ✕ on an ad hides ads for 30 minutes.</p>
 
   <h2>Photos and other features</h2>
   <p>The photo filter finds faces on your phone with Google ML Kit. Your photos are not uploaded. Pictures you save go to the Pictures/YiteLite folder on your phone. Exchange rates and settings you enter in the abroad tool stay on your phone.</p>
@@ -54,10 +58,10 @@
 
   <div class="my">
   <h1>ကိုယ်ရေးအချက်အလက် မူဝါဒ</h1>
-  <p class="date">နောက်ဆုံး ပြင်ဆင်သည့်ရက် · ၂ ဒီဇင်ဘာ ၂၀၂၆</p>
+  <p class="date">နောက်ဆုံး ပြင်ဆင်သည့်ရက် · ၂၈ ဒီဇင်ဘာ ၂၀၂၆</p>
 
   <h2>ဘယ်တော့မှ မယူတာ</h2>
-  <p>Keyboard က ကိုယ်ရိုက်တဲ့ စာကို ကျွန်ုပ်တို့ဆီ ဒါမှမဟုတ် ဘယ်သူ့ဆီမှ မပို့ပါ။ Message၊ စကားဝှက်၊ ရှာတဲ့ စကားလုံး၊ ဘယ် app မှာ ရိုက်နေလဲ၊ contact၊ ဖုန်းနံပါတ်၊ နာမည်၊ ဖုန်း ID နဲ့ ကြော်ငြာ ID တွေ ပါဝင်ပါတယ်။ စကားဝှက်၊ email၊ နံပါတ် ရိုက်တဲ့ အကွက်တွေမှာ ကြော်ငြာ မပြပါ။</p>
+  <p>Keyboard က ကိုယ်ရိုက်တဲ့ စာကို ကျွန်ုပ်တို့ဆီ ဒါမှမဟုတ် ဘယ်သူ့ဆီမှ မပို့ပါ။ Message၊ စကားဝှက်၊ ရှာတဲ့ စကားလုံး၊ ဘယ် app မှာ ရိုက်နေလဲ၊ contact၊ ဖုန်းနံပါတ်နဲ့ နာမည် ပါဝင်ပါတယ်။ စကားဝှက်၊ email၊ နံပါတ် ရိုက်တဲ့ အကွက်တွေမှာ ကြော်ငြာ မပြပါ။</p>
 
   <h2>ကြော်ငြာ ပြဖို့ ပို့တာ</h2>
   <table>
@@ -71,8 +75,12 @@
   </table>
   <p>ကြည့်ရှုမှုနဲ့ နှိပ်မှုကို ကြော်ငြာ တစ်ခုချင်း၊ အုပ်စု တစ်ခုချင်းအလိုက် နေ့စဉ် စုစုပေါင်း ဂဏန်းအဖြစ်ပဲ သိမ်းပါတယ်။ လူတစ်ယောက်၊ ဖုန်းတစ်လုံးနဲ့ ချိတ်လို့ မရပါ။ Keyboard က server ကို ချိတ်တဲ့အခါ website တိုင်းလိုပဲ internet address ကို မြင်ရပါတယ်။ အလွဲသုံးစားမှု တားဖို့ပဲ သုံးပြီး ကြော်ငြာ data နဲ့ အတူ မသိမ်းပါ။</p>
 
+  <h2>Google Firebase နဲ့ ရေတွက်တာ</h2>
+  <p>Yite Lite ကို တကယ်သုံးတဲ့သူ ဘယ်နှစ်ယောက်ရှိလဲ၊ ဘယ်ကြော်ငြာကနေ ရောက်လာလဲ သိဖို့ Google Analytics for Firebase ကို သုံးပါတယ်။ App ဖွင့်တာ၊ keyboard ဖွင့်တာ၊ ရွေးတာ၊ တစ်နေ့တာ သုံးတာ၊ sticker၊ ကတ်၊ video ပို့တာတွေကို ရေတွက်ပါတယ်။ ရိုက်တဲ့စာ၊ ပုံ၊ ဘယ် app မှာ သုံးနေလဲ ဆိုတာ ဘယ်တော့မှ မပို့ပါ။</p>
+  <p>Google ဆီကို ဒီ app အတွက် လုပ်ထားတဲ့ ID၊ ဖုန်းရဲ့ ကြော်ငြာ ID၊ ဖုန်းအမျိုးအစား၊ Android version၊ ဘာသာစကားနဲ့ internet address ကနေ ခန့်မှန်းတဲ့ နေရာ ရောက်ပါတယ်။ စာရင်းအင်းနဲ့ ကိုယ့်ကြော်ငြာ ရလဒ် တိုင်းဖို့ပဲ သုံးပြီး ကိုယ်နဲ့ ကိုက်တဲ့ ကြော်ငြာ ပြဖို့ မသုံးပါ။ <a href="https://policies.google.com/technologies/partner-sites">Google က ဘယ်လိုသုံးလဲ</a>။</p>
+
   <h2>ကိုယ်တိုင် ရွေးလို့ရတာ</h2>
-  <p>App ထဲက Ad choices ကို ဖွင့်ပါ။ ကိုယ်နဲ့ ကိုက်တဲ့ ကြော်ငြာကို ပိတ်လို့ရပါတယ်။ ပိတ်ရင် အထွေထွေ ကြော်ငြာပဲ ပြပြီး ဖုန်းထဲမှာ ခန့်မှန်းထားတဲ့ ခေါင်းစဉ်တွေကို ဖျက်ပါတယ်။ ကျား/မ နဲ့ အသက်ကို အချိန်မရွေး ဖျက်လို့ရပါတယ်။ ကြော်ငြာပေါ်က ✕ ကို နှိပ်ရင် မိနစ် ၃၀ ကြော်ငြာ မပြပါ။</p>
+  <p>App ထဲက Ad choices ကို ဖွင့်ပါ။ ကိုယ်နဲ့ ကိုက်တဲ့ ကြော်ငြာကို ပိတ်လို့ရပါတယ်။ ပိတ်ရင် အထွေထွေ ကြော်ငြာပဲ ပြပြီး ဖုန်းထဲမှာ ခန့်မှန်းထားတဲ့ ခေါင်းစဉ်တွေကို ဖျက်ပြီး Firebase နဲ့ ရေတွက်တာ ရပ်ပါတယ်။ ဖုန်း setting ထဲမှာ ကြော်ငြာ ID ကိုလည်း ဖျက်လို့ရပါတယ်။ ကျား/မ နဲ့ အသက်ကို အချိန်မရွေး ဖျက်လို့ရပါတယ်။ ကြော်ငြာပေါ်က ✕ ကို နှိပ်ရင် မိနစ် ၃၀ ကြော်ငြာ မပြပါ။</p>
 
   <h2>ဓာတ်ပုံနဲ့ တခြား feature</h2>
   <p>Photo filter က မျက်နှာကို Google ML Kit နဲ့ ဖုန်းထဲမှာပဲ ရှာပါတယ်။ ဓာတ်ပုံကို upload မလုပ်ပါ။ Save လုပ်တဲ့ ပုံတွေက ဖုန်းရဲ့ Pictures/YiteLite folder ထဲ ရောက်ပါတယ်။ ပြည်ပ tool မှာ ထည့်တဲ့ ငွေလဲနှုန်းနဲ့ setting တွေက ဖုန်းထဲမှာပဲ ရှိပါတယ်။</p>
